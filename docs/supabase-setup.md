@@ -1,7 +1,7 @@
 # Supabase leaderboard setup
 
 The glossary can run without Supabase, but the shared leaderboard requires a
-project whose URL and anonymous key are configured in `index.html`. The client
+project whose URL and anonymous key are configured in `js/supabase-config.js`. The client
 is untrusted: anyone can inspect the page and call the public API directly.
 RLS, database constraints, and a server-side submission function are therefore
 required for any deployment.
@@ -14,7 +14,7 @@ anonymous role has no insert policy on the table itself.
 ## Table and constraints
 
 Run this SQL in a fresh Supabase project. Adjust the subject list only when the
-`SUBJECTS` array in `index.html` changes.
+`SUBJECTS` array in `js/app.js` changes.
 
 ```sql
 create table public.leaderboard (
@@ -70,7 +70,7 @@ insert could never check:
 - A best streak of `n` requires at least `n` correct answers, so
   `best_streak ≤ correct_count`.
 
-If the scoring constants in `index.html` (`+10`, `×2` at streak ≥ 5, `−5` per
+If the scoring constants in `js/app.js` (`+10`, `×2` at streak ≥ 5, `−5` per
 miss) ever change, update `v_max_score` here in the same commit.
 
 ```sql
@@ -199,7 +199,7 @@ deploying the client change are both safe orderings.
 1. Create a Supabase project and run the SQL above (table, log table, and
    function).
 2. Copy the project URL and anon key into `SUPABASE_URL` and
-   `SUPABASE_ANON_KEY` in `index.html`.
+   `SUPABASE_ANON_KEY` in `js/supabase-config.js`.
 3. Keep the RLS policies enabled and test: a normal submission, a deliberately
    invalid direct REST insert (should be rejected — no insert policy), a direct
    REST call to the RPC with an impossible score like

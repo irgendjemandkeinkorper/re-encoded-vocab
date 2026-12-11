@@ -70,7 +70,7 @@ design. They are what make the reference instrument dependable.
 ### Semantic tokens for contributors
 
 New controls should consume the existing semantic custom properties in
-`index.html` instead of introducing one-off colors. Use `--ink` or
+`css/styles.css` instead of introducing one-off colors. Use `--ink` or
 `--body-text` for primary text, `--muted-text` for secondary text,
 `--very-muted-text` only for unavailable decoration, `--line` for borders,
 `--card-bg`/`--panel-bg` for surfaces, `--teal` or `--amber` for selected and

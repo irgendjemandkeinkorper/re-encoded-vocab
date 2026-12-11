@@ -1,9 +1,14 @@
-const CACHE_NAME = 're-encoded-cache-v1';
+const CACHE_NAME = 're-encoded-cache-v2';
 
 // Static assets forming the application shell
 const ASSETS_TO_CACHE = [
   '/re-encoded-vocab/',
   '/re-encoded-vocab/index.html',
+  '/re-encoded-vocab/css/styles.css',
+  '/re-encoded-vocab/js/supabase-config.js',
+  '/re-encoded-vocab/data/glossary.js',
+  '/re-encoded-vocab/data/code-walks.js',
+  '/re-encoded-vocab/js/app.js',
   '/re-encoded-vocab/manifest.webmanifest',
   '/re-encoded-vocab/assets/icons/icon-192.png',
   '/re-encoded-vocab/assets/icons/icon-512.png',

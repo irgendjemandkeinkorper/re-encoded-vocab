@@ -66,6 +66,13 @@
       const supabaseScript = [...doc.scripts].find(script => script.src.includes('supabase-js'));
       report('Supabase CDN is pinned and integrity checked', supabaseScript && /@2\.111\.0\//.test(supabaseScript.src) && supabaseScript.integrity.startsWith('sha384-') && supabaseScript.crossOrigin === 'anonymous');
 
+      const localScripts = [...doc.scripts].map(script => script.getAttribute('src')).filter(src => src && !/^https?:/.test(src));
+      report('split assets load in dependency order (data before app)', localScripts.join(',') === 'js/supabase-config.js,data/glossary.js,data/code-walks.js,js/app.js');
+      report('stylesheet from css/styles.css is applied', [...doc.styleSheets].some(sheet => (sheet.href || '').endsWith('css/styles.css') && sheet.cssRules.length > 100));
+      report('glossary data from data/glossary.js renders cards', doc.querySelectorAll('#grid .card').length > 0);
+      win.renderCodeWalkTabs();
+      report('Code Lab data from data/code-walks.js renders walk tabs', doc.querySelectorAll('#codeWalkTabs button').length > 0);
+
       report('normalizeAnswer handles non-string inputs safely', win.normalizeAnswer(null) === '' && win.normalizeAnswer(123) === '' && win.normalizeAnswer(undefined) === '');
       report('normalizeAnswer truncates long inputs to 200 chars', win.normalizeAnswer('a'.repeat(300)).length === 200);
 
