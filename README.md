@@ -2,7 +2,7 @@
 
 An interactive multi-subject glossary that re-encodes core concepts through 8 interchangeable lenses—allowing you to learn complex terms translated into analogies you already understand (Medical, Sports, Pop Fantasy, Tabletop Games, Culinary, Pop Culture, Motorsport, and Video Games).
 
-The application is completely self-contained within a single file (`index.html`) with no build steps required. It has a single external CDN dependency—Supabase—which is used only for the shared leaderboard; if offline or unavailable, the site degrades gracefully and continues to work perfectly.
+The application is a static site with no build step and no package dependencies: `index.html` is a small shell that loads plain files (see [Project layout](#project-layout)). It also works when opened straight from disk (`file://`). It has a single external CDN dependency—Supabase—which is used only for the shared leaderboard; if offline or unavailable, the site degrades gracefully and continues to work perfectly.
 
 The Supabase UMD bundle is deliberately pinned to `@supabase/supabase-js@2.111.0`
 and protected with a SHA-384 integrity hash. Re-hash the exact asset whenever
@@ -27,7 +27,7 @@ The application features five interactive modes designed for deep learning, acti
 
 ## Hosting on GitHub Pages (Free, ~5 minutes)
 
-Since the entire application is in `index.html`, hosting is incredibly simple.
+Since the site is plain static files with no build step, hosting is simple.
 
 ### 1. Create a repository
 - Go to [github.com/new](https://github.com/new).
@@ -35,11 +35,11 @@ Since the entire application is in `index.html`, hosting is incredibly simple.
 - Set it to **Public** (required for free GitHub Pages).
 - Click **Create repository**.
 
-### 2. Upload the file
+### 2. Upload the files
 - On your new repository page, click **Add file → Upload files**.
-- Drag in `index.html` from your local machine.
+- Drag in `index.html` plus the `css/`, `js/`, and `data/` folders (and `assets/`, `manifest.webmanifest`, `sw.js` if you want the icons and PWA files).
 - Scroll down and click **Commit changes**.
-*(Or via Git: `git add index.html && git commit -m "Add site" && git push`)*
+*(Or via Git: `git add . && git commit -m "Add site" && git push`)*
 
 ### 3. Enable GitHub Pages
 - In your repository, go to **Settings → Pages** (in the left sidebar).
@@ -52,7 +52,7 @@ Since the entire application is in `index.html`, hosting is incredibly simple.
 
 The public demo's Supabase project is not a reusable backend for forks. Create
 your own project, run the SQL in [docs/supabase-setup.md](docs/supabase-setup.md),
-then replace `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `index.html`. Keep Row
+then replace `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `js/supabase-config.js`. Keep Row
 Level Security enabled: the browser is an untrusted client and can submit
 arbitrary requests directly, so leaderboard integrity is enforced entirely
 server-side. Reads are public; the only write path is the
@@ -66,10 +66,21 @@ those bounds cannot be distinguished from a real one.
 
 ## Customizing and Editing Content
 
-All data and configuration are housed directly in `<script>` tags inside `index.html`. You do not need any build tools or package managers—simply edit the file and refresh your browser.
+### Project layout
+
+| File | What lives there |
+|------|------------------|
+| `index.html` | Page shell: markup, CSP, the inline theme bootstrap (kept inline so dark mode applies before first paint), and the script/style tags. |
+| `css/styles.css` | All styles and design tokens. |
+| `data/glossary.js` | `DATA`: every glossary term. Content-only edits go here. |
+| `data/code-walks.js` | `CODE_WALKS`: Code Lab walkthroughs. |
+| `js/supabase-config.js` | Leaderboard Supabase URL and public anon key. |
+| `js/app.js` | Application logic, plus `SUBJECTS`, `CATS_BY_SUBJECT`, `COLOR_MAP`, and `LENS_OPTIONS`. |
+
+The data files are classic scripts, not JSON fetched at runtime. That keeps the site working from `file://` with a synchronous startup. Script order in `index.html` matters: `data/*.js` must load before `js/app.js`. You do not need any build tools or package managers: edit a file and refresh your browser.
 
 ### Top-level Structure & Subjects
-The top-level tabs and subjects are defined by the `SUBJECTS` array:
+The top-level tabs and subjects are defined by the `SUBJECTS` array in `js/app.js`:
 ```js
 const SUBJECTS = [
   {key:'coding', label:'💻 Coding & QA'},
@@ -103,7 +114,7 @@ const COLOR_MAP = {
 ---
 
 ### Adding or Editing Terms
-Glossary entries live in the `DATA` array. To add a new term, append an object to `DATA` following this schema:
+Glossary entries live in the `DATA` array in `data/glossary.js`. To add a new term, append an object to `DATA` following this schema:
 
 ```js
 {
@@ -142,7 +153,7 @@ The site supports the following lens keys from the `LENS_OPTIONS` array:
 ---
 
 ### Adding or Editing Code Lab Walkthroughs
-The interactive walkthroughs inside the Code Lab are configured within the `CODE_WALKS` array. Each walkthrough is structured as an object containing segments of code mapped to plain explanations and lens-specific analogies.
+The interactive walkthroughs inside the Code Lab are configured within the `CODE_WALKS` array in `data/code-walks.js`. Each walkthrough is structured as an object containing segments of code mapped to plain explanations and lens-specific analogies.
 
 To add a new walkthrough, append an object to `CODE_WALKS` matching this shape:
 

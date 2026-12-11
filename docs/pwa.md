@@ -76,9 +76,14 @@ To replicate the production environment locally:
 - Open **Chrome DevTools** (or equivalent) and navigate to the **Application** tab.
 - Click **Manifest** in the left sidebar to confirm that the browser reads `manifest.webmanifest` correctly, detects the identity, standalone orientation, theme colors, and lists all icons without errors.
 - Click **Service Workers** to confirm registration, activation, and status.
-- Under **Cache Storage**, verify that the `re-encoded-cache-v1` cache exists and contains:
+- Under **Cache Storage**, verify that the current `CACHE_NAME` cache from `sw.js` exists and contains:
   - `/re-encoded-vocab/`
   - `/re-encoded-vocab/index.html`
+  - `/re-encoded-vocab/css/styles.css`
+  - `/re-encoded-vocab/js/supabase-config.js`
+  - `/re-encoded-vocab/data/glossary.js`
+  - `/re-encoded-vocab/data/code-walks.js`
+  - `/re-encoded-vocab/js/app.js`
   - `/re-encoded-vocab/manifest.webmanifest`
   - `/re-encoded-vocab/assets/icons/icon-192.png`
   - `/re-encoded-vocab/assets/icons/icon-512.png`
@@ -89,17 +94,17 @@ To replicate the production environment locally:
 ## 4. Offline Expectations
 
 - **App Shell Availability**: When completely offline (e.g., Airplane Mode), the local application shell (Glossary Mode, Study Mode, Code Lab, theme settings) will load instantly and remain fully functional.
-- **Graceful Leaderboard Degradation**: The Supabase client in `index.html` gracefully catches initialization and connection failures. Offline users can still take quizzes, but the final submission to the global leaderboard will fail gracefully without freezing or crashing the quiz summary UI. Same-origin assets continue to serve normally.
+- **Graceful Leaderboard Degradation**: The Supabase client in `js/supabase-config.js` gracefully catches initialization and connection failures. Offline users can still take quizzes, but the final submission to the global leaderboard will fail gracefully without freezing or crashing the quiz summary UI. Same-origin assets continue to serve normally.
 
 ---
 
 ## 5. Cache-Invalidation & Update Strategy
 
-To update the application shell (e.g. when content in `index.html` is updated or new static assets are introduced):
+To update the application shell (e.g. when `index.html`, `css/`, `js/`, or `data/` files change, or new static assets are introduced):
 
 1. **Increment the Cache Version**: In `sw.js`, change the version string:
    ```javascript
-   const CACHE_NAME = 're-encoded-cache-v2'; // Increment from v1 to v2
+   const CACHE_NAME = 're-encoded-cache-v3'; // Increment the trailing number
    ```
 2. **Old Cache Deletion**: On activation, the service worker automatically iterates over all existing caches under the origin and deletes any cache names that do not match the current `CACHE_NAME`:
    ```javascript

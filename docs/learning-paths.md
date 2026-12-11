@@ -52,7 +52,7 @@ Since terms do not have a separate database primary key, they are referenced via
 - This guarantees flawless matching even when the same name exists across multiple domains (e.g., `Variable` under category `python` vs. `Variable ($)` under category `php`).
 
 ### C. Graceful Missing-Term Fallbacks
-If a term reference is deleted from `index.html` or fails to resolve during rendering, the rendering engine must handle it gracefully:
+If a term reference is deleted from `data/glossary.js` or fails to resolve during rendering, the rendering engine must handle it gracefully:
 1. **Fallback Rendering**: Render the text literal specified in the lesson's `"term"` property with a small warning badge indicating the definition is offline.
 2. **Developer Warning**: Trigger a non-blocking `console.warn()` or report telemetry to highlight broken references.
 3. **No Crash Guarantee**: Never crash the page, layout, or user study environment if a single entry is omitted or misspelled.
