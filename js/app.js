@@ -202,6 +202,7 @@ function renderSubjectTabs(){
   SUBJECTS.forEach(s => {
     const btn = document.createElement('button');
     btn.className = 'tab' + (activeSubject === s.key ? ' active' : '');
+    btn.setAttribute('aria-pressed', String(activeSubject === s.key));
     btn.textContent = s.label;
     btn.onclick = () => {
       activeSubject = s.key;
@@ -221,6 +222,7 @@ function renderTabs(){
   (CATS_BY_SUBJECT[activeSubject] || []).forEach(c => {
     const btn = document.createElement('button');
     btn.className = 'tab' + (activeCat === c.key ? ' active' : '');
+    btn.setAttribute('aria-pressed', String(activeCat === c.key));
     btn.textContent = c.label;
     btn.onclick = () => { activeCat = c.key; renderTabs(); renderGrid(); };
     tabsEl.appendChild(btn);
@@ -1104,6 +1106,7 @@ function renderLeaderboardSubjectTabs(){
   SUBJECTS.forEach(s => {
     const btn = document.createElement('button');
     btn.className = 'tab' + (leaderboardSubject === s.key ? ' active' : '');
+    btn.setAttribute('aria-pressed', String(leaderboardSubject === s.key));
     btn.textContent = s.label;
     btn.onclick = () => {
       leaderboardSubject = s.key;

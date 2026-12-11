@@ -67,17 +67,69 @@ design. They are what make the reference instrument dependable.
 | Motion | Reveal, flip, and transition only when they communicate state change |
 | Controls | Compact, labeled, high-contrast, and consistent across modes |
 
-### Semantic tokens for contributors
+### Token reference
 
-New controls should consume the existing semantic custom properties in
-`css/styles.css` instead of introducing one-off colors. Use `--ink` or
-`--body-text` for primary text, `--muted-text` for secondary text,
-`--very-muted-text` only for unavailable decoration, `--line` for borders,
-`--card-bg`/`--panel-bg` for surfaces, `--teal` or `--amber` for selected and
-action states, and `--focus-ring` for keyboard focus. Pair every selected,
-disabled, or unavailable state with text or a semantic attribute; never rely
-on the color alone. Check both light and dark themes and the reduced-motion
-rules before adding a new token.
+All tokens live in `css/styles.css`: light values on `:root`, dark overrides on
+`html.dark-theme`. Contrast ratios are WCAG 2.x, checked by
+`tests/smoke.html` ("design tokens meet WCAG contrast") in both themes, so a
+regression fails CI.
+
+| Role | Token | Use for | Contrast floor |
+| --- | --- | --- | --- |
+| Text | `--ink` | headings, term names | 4.5:1 on `--paper` |
+| Text | `--body-text` | definitions, paragraphs | 4.5:1 on `--card-bg` |
+| Text | `--muted-text` | secondary labels, counts, icon buttons | 4.5:1 on `--paper` and `--card-bg` |
+| Text | `--empty-text` | empty states (alias of `--muted-text`) | 4.5:1 |
+| Text | `--very-muted-text` | unavailable decoration **only**, never information | exempt |
+| Surface | `--paper`, `--paper-dark` | page and header background | — |
+| Surface | `--card-bg`, `--panel-bg`, `--card-inset`, `--example-bg` | cards, grouped panels, insets | — |
+| Border | `--line` | dividers and resting control borders | — |
+| Link | `--link` | inline links | 4.5:1 on `--paper` |
+| Hover | `--hover-border`, `--hover-text`, `--hover-lift` | pointer hover on tabs, chips, buttons | — |
+| Pressed | `--press-shift` | `:active` nudge | — |
+| Selected | `--selected-bg` + `--on-accent` | the chosen tab / chip (`.active`) | 4.5:1 text on fill |
+| On toggle | `--toggle-on-bg` + `--on-accent` | an icon button that is switched on | 4.5:1 text on fill |
+| Lens fill | `--color-<lens>` + `--on-accent` | an active lens chip | 4.5:1 text on fill |
+| Focus | `--focus-color`, `--focus-width`, `--focus-offset` | keyboard focus outline (and `--focus-ring` for inputs) | 3:1 on `--paper`, `--card-bg`, `--code-bg` |
+| Unavailable | `--disabled-opacity` | `:disabled` controls | exempt; must also carry `disabled` / `aria-disabled` |
+| Code Lab | `--code-bg`, `--code-text`, `--code-text-strong`, `--code-hover-bg`, `--code-selected-bg` | the always-dark code panel | — |
+
+`--on-accent` is white in light mode and dark ink in dark mode, because the
+dark theme's accents are pastel. Never hard-code `#fff` on an accent fill.
+
+Motion tokens (`--hover-lift`, `--press-shift`) are set to `none` under
+`prefers-reduced-motion`, so a control that uses them gets reduced motion for
+free.
+
+### Adding a new glossary control
+
+Consume the state tokens instead of choosing colors. A new pill-style toggle:
+
+```css
+.my-toggle {
+  border: 1.5px solid var(--line);
+  background: var(--card-bg);
+  color: var(--subtle-text);
+}
+.my-toggle:hover:not(.active) {
+  border-color: var(--hover-border);
+  color: var(--hover-text);
+  transform: var(--hover-lift);
+}
+.my-toggle.active {
+  /* or add .my-toggle.active to the shared "Selected / on" rule in
+     css/styles.css and set only --state-fill */
+  background: var(--selected-bg);
+  border-color: var(--selected-bg);
+  color: var(--on-accent);
+}
+```
+
+You get focus styling automatically from the global `:focus-visible` rule; do
+not add `outline: none`. Mirror the selected state in markup
+(`aria-pressed`, `aria-selected`, or `aria-current`) so it is not conveyed by
+color alone. If you truly need a new color, add a token in both theme blocks
+and a row to `TOKEN_CONTRAST_PAIRS` in `tests/smoke.html`.
 
 ## Analogy writing standard
 
