@@ -32,10 +32,10 @@
     /* Theme Support Text & Content */
     --subtle-text: #4a5751;
     --body-text: #2f3a35;
-    --muted-text: #6b7771;
+    --muted-text: #636f69;     /* 4.8:1 on --paper (was 4.28:1) */
     --very-muted-text: #96a29b;
     --intro-text: #505e57;
-    --empty-text: #818e87;
+    --empty-text: var(--muted-text); /* was 3.1:1; empty states are real text */
     --example-bg: rgba(27,58,47,0.04);
     --card-inset: rgba(27,58,47,0.05);
     --panel-bg: rgba(27,58,47,0.03); /* Soft grouped panel background */
@@ -55,14 +55,38 @@
     --color-medical: #3c7a6d;
     --color-sports: #c0392b;
     --color-fandom: #6b4c7a;
-    --color-ttrpg: #b8873a;
+    --color-ttrpg: #8f6628;    /* darkened from #b8873a: 5.1:1 under --on-accent */
     --color-cooking: #a0522d;
-    --color-millennial: #d63384;
+    --color-millennial: #cf2f7e; /* nudged from #d63384 (4.50:1) to 4.8:1 */
     --color-f1: #1b3a2f;
     --color-gaming: #2e5566;
 
-    /* Focus Rings */
-    --focus-ring: 0 0 0 3px rgba(60, 122, 109, 0.4);
+    /* Semantic interaction-state tokens.
+       Full reference + contrast table: docs/design-philosophy.md#token-reference */
+    --on-accent: #ffffff;          /* text/icons on a filled accent (selected/on) surface */
+    --selected-bg: var(--teal);    /* filled selected tab / default chip */
+    --toggle-on-bg: #8f6628;       /* filled "on" toggle (amber family, 5.1:1 with --on-accent) */
+    --hover-border: var(--teal);
+    --hover-text: var(--teal);
+    --hover-lift: translateY(-1px);
+    --press-shift: translateY(1px);
+    --disabled-opacity: 0.5;
+    --link: var(--teal);
+    --floating-btn-bg: rgba(255, 255, 255, 0.4);       /* star/copy buttons over cards */
+    --floating-btn-hover-bg: rgba(255, 255, 255, 0.85);
+
+    /* Focus: one solid indicator everywhere (>= 3:1 against --paper and --card-bg) */
+    --focus-color: var(--teal);
+    --focus-width: 3px;
+    --focus-offset: 2px;
+    --focus-ring: 0 0 0 var(--focus-width) var(--focus-color); /* box-shadow form, for inputs */
+
+    /* Code Lab panel is dark in both themes */
+    --code-bg: #09100d;
+    --code-text: #bce3cd;
+    --code-text-strong: #ffffff;
+    --code-hover-bg: rgba(255, 255, 255, 0.04);
+    --code-selected-bg: rgba(216, 167, 92, 0.14);
   }
 
   html.dark-theme{
@@ -94,7 +118,7 @@
     --muted-text: #7e9089;
     --very-muted-text: #63756e;
     --intro-text: #96a6a0;
-    --empty-text: #7e9089;
+    --empty-text: var(--muted-text);
     --example-bg: rgba(255,255,255,0.05);
     --card-inset: rgba(255,255,255,0.04);
     --panel-bg: rgba(255,255,255,0.02);
@@ -109,8 +133,12 @@
     --color-f1: #4ca685;
     --color-gaming: #52a3cc;
 
-    /* Focus Rings */
-    --focus-ring: 0 0 0 3px rgba(99, 169, 154, 0.4);
+    /* Dark accents are pastel, so text on filled accents flips to dark ink
+       (white on pastel teal was 2.7:1; this is >= 4.8:1 on every lens color) */
+    --on-accent: #0f1614;
+    --toggle-on-bg: var(--amber);
+    --floating-btn-bg: rgba(0, 0, 0, 0.3);
+    --floating-btn-hover-bg: rgba(255, 255, 255, 0.1);
   }
 
   *{ box-sizing: border-box; }
@@ -127,15 +155,18 @@
     border:0;
   }
 
-  :is(button, input):focus-visible{
-    outline: 3px solid var(--amber);
-    outline-offset: 3px;
+  /* Focus (one indicator for every control). Outline, not box-shadow, so it
+     survives forced-colors / Windows High Contrast mode. */
+  :is(button, input, select, textarea, a, [tabindex]):focus-visible{
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
   }
 
   .card-inner:focus-visible{
-    outline: 3px solid var(--amber);
     outline-offset: 4px;
   }
+
+  a{ color: var(--link); }
 
   body{
     margin:0;
@@ -267,8 +298,7 @@
   }
 
   #search:focus {
-    border-color: var(--teal);
-    box-shadow: var(--focus-ring);
+    border-color: var(--focus-color);
   }
 
   .mode-btn-group {
@@ -301,7 +331,7 @@
     background: var(--forest-light);
     border-color: var(--forest-light);
     box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
+    transform: var(--hover-lift);
   }
 
   .mode-btn:active {
@@ -309,14 +339,7 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .mode-btn:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
   .mode-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
     transform: none;
     box-shadow: none;
     background: var(--very-muted-text);
@@ -332,9 +355,9 @@
 
   .mode-btn.secondary:hover {
     background: var(--card-inset);
-    border-color: var(--teal);
+    border-color: var(--hover-border);
     color: var(--forest);
-    transform: translateY(-1px);
+    transform: var(--hover-lift);
   }
 
   .mode-btn.secondary:active {
@@ -362,29 +385,35 @@
     transition: all var(--transition-fast);
   }
 
-  .tab:hover:not(.active) {
-    border-color: var(--teal);
-    color: var(--teal);
-    background: var(--card-bg);
-    transform: translateY(-1px);
+  /* Shared interaction states for tabs, lens chips, and icon buttons */
+  .tab:hover:not(.active),
+  .icon-btn:hover {
+    border-color: var(--hover-border);
+    color: var(--hover-text);
+    transform: var(--hover-lift);
+  }
+  .tab:hover:not(.active) { background: var(--card-bg); }
+  .icon-btn:hover { box-shadow: var(--shadow-md); }
+
+  .tab:active:not(.active),
+  .lens-chip:active:not(.active),
+  .icon-btn:active {
+    transform: var(--press-shift);
   }
 
-  .tab:active:not(.active) {
-    transform: translateY(1px);
-  }
-
-  .tab.active {
-    background: var(--teal);
-    border-color: var(--teal);
-    color: #ffffff;
+  /* Selected / "on": one recipe; each control only picks its fill */
+  .tab.active,
+  .lens-chip.active,
+  .icon-btn.active-toggle {
+    background: var(--state-fill);
+    border-color: var(--state-fill);
+    color: var(--on-accent);
     font-weight: 600;
     box-shadow: var(--shadow-md);
   }
-
-  .tab:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
+  .tab.active { --state-fill: var(--selected-bg); }
+  .lens-chip.active { --state-fill: var(--chip-color, var(--selected-bg)); }
+  .icon-btn.active-toggle { --state-fill: var(--toggle-on-bg); }
 
   .lens-chip {
     padding: 7px 14px;
@@ -408,40 +437,23 @@
     height: 8px;
     border-radius: 50%;
     display: inline-block;
-    background: var(--chip-color, #999);
+    background: var(--chip-color, var(--muted-text));
     transition: transform var(--transition-fast), background var(--transition-fast);
   }
 
   .lens-chip:hover:not(.active) {
-    border-color: var(--chip-color, var(--teal));
+    border-color: var(--chip-color, var(--hover-border));
     color: var(--ink);
-    transform: translateY(-1px);
+    transform: var(--hover-lift);
   }
 
   .lens-chip:hover:not(.active) .dot {
     transform: scale(1.3);
   }
 
-  .lens-chip:active:not(.active) {
-    transform: translateY(1px);
-  }
-
-  .lens-chip.active {
-    background: var(--chip-color, var(--teal));
-    border-color: var(--chip-color, var(--teal));
-    color: #ffffff;
-    font-weight: 600;
-    box-shadow: var(--shadow-md);
-  }
-
   .lens-chip.active .dot {
-    background: #ffffff;
+    background: var(--on-accent);
     transform: scale(1.1);
-  }
-
-  .lens-chip:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
   }
 
   .toolbar-row {
@@ -468,30 +480,6 @@
     transition: all var(--transition-fast);
   }
 
-  .icon-btn:hover {
-    border-color: var(--teal);
-    color: var(--teal);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-  }
-
-  .icon-btn:active {
-    transform: translateY(1px);
-  }
-
-  .icon-btn.active-toggle {
-    background: var(--amber);
-    border-color: var(--amber);
-    color: #ffffff;
-    font-weight: 600;
-    box-shadow: var(--shadow-md);
-  }
-
-  .icon-btn:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
   .star-btn {
     position: absolute;
     top: 12px;
@@ -503,38 +491,25 @@
     line-height: 1;
     padding: 6px;
     border-radius: 50%;
-    color: var(--very-muted-text);
+    color: var(--muted-text);
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.4);
+    background: var(--floating-btn-bg);
     box-shadow: var(--shadow-sm);
     transition: transform var(--transition-fast), color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
-  }
-
-  html.dark-theme .star-btn {
-    background: rgba(0, 0, 0, 0.3);
   }
 
   .star-btn:hover {
     color: var(--amber);
     transform: scale(1.15);
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--floating-btn-hover-bg);
     box-shadow: var(--shadow-md);
-  }
-
-  html.dark-theme .star-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
   }
 
   .star-btn.starred {
     color: var(--amber);
-  }
-
-  .star-btn:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
   }
 
   .copy-btn {
@@ -548,33 +523,20 @@
     line-height: 1;
     padding: 6px;
     border-radius: 50%;
-    color: var(--very-muted-text);
+    color: var(--muted-text);
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.4);
+    background: var(--floating-btn-bg);
     box-shadow: var(--shadow-sm);
     transition: transform var(--transition-fast), color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
   }
 
-  html.dark-theme .copy-btn {
-    background: rgba(0, 0, 0, 0.3);
-  }
-
   .copy-btn:hover {
     transform: scale(1.15);
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--floating-btn-hover-bg);
     box-shadow: var(--shadow-md);
-  }
-
-  html.dark-theme .copy-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .copy-btn:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
   }
 
   .quiz-wrap {
@@ -664,11 +626,9 @@
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   }
   #quizInput:focus {
-    border-color: var(--teal);
-    box-shadow: var(--focus-ring);
+    border-color: var(--focus-color);
   }
   #quizInput:disabled {
-    opacity: 0.6;
     background: var(--panel-bg);
   }
   .quiz-feedback {
@@ -790,9 +750,12 @@
   .leaderboard-submit-status.success { color: var(--forest); }
   .leaderboard-submit-status { font-size: 13px; }
 
-  button:disabled {
+  /* Unavailable: one treatment. Always pair with the disabled attribute
+     (or aria-disabled) so the state is not conveyed by color alone. */
+  button:disabled,
+  input:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--disabled-opacity);
   }
 
   .count {
@@ -1034,6 +997,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    /* Zeroing the motion tokens covers every control that uses them, including
+       :not(.active) selectors that out-specify the per-class rules below. */
+    :root { --hover-lift: none; --press-shift: none; }
+    .lens-chip:hover:not(.active) .dot { transform: none; }
     .card-inner { transition: none; }
     .card:hover { transform: none; }
     .mode-btn { transition: none; }
@@ -1110,7 +1077,7 @@
     align-items: start;
   }
   .code-col {
-    background: #09100d; /* Deep obsidian green */
+    background: var(--code-bg); /* Deep obsidian green */
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     padding: 16px;
@@ -1124,7 +1091,7 @@
     font-family: var(--mono);
     font-size: 12.5px;
     line-height: 1.6;
-    color: #bce3cd;
+    color: var(--code-text);
     background: transparent;
     border: none;
     border-left: 3px solid transparent;
@@ -1136,13 +1103,13 @@
     transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   }
   .code-seg:hover {
-    background: rgba(255,255,255,0.04);
-    color: #ffffff;
+    background: var(--code-hover-bg);
+    color: var(--code-text-strong);
   }
   .code-seg.active {
-    background: rgba(216,167,92,0.14);
+    background: var(--code-selected-bg);
     border-left-color: var(--amber);
-    color: #ffffff;
+    color: var(--code-text-strong);
     font-weight: 500;
   }
   .code-panel {
