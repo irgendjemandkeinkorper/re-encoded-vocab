@@ -127,6 +127,35 @@
       }
       root.classList.toggle('dark-theme', wasDark);
 
+      // Progressive explanation depth (#33)
+      const gridCards = () => [...doc.querySelectorAll('#grid > .card')];
+      const depthCards = gridCards().filter(card => card.querySelector('.depth'));
+      report('at least three coding terms offer progressive depth', depthCards.length >= 3, `${depthCards.length} found`);
+      report('terms without depth content render no depth controls', gridCards().some(card => !card.querySelector('.depth')) && gridCards().filter(card => !card.querySelector('.depth')).every(card => !card.querySelector('.depth-toggle')));
+      const depthCard = depthCards.find(card => card.querySelector('.depth-practice'));
+      const depthTerm = depthCard.querySelector('.term').textContent;
+      const stepButton = (card, step) => card.querySelector(`.depth-toggle[data-depth-step="${step}"]`);
+      const stepPanel = (card, step) => card.querySelector(`#${stepButton(card, step).getAttribute('aria-controls')}`);
+      report('depth steps start collapsed and hidden from assistive tech', stepButton(depthCard, 1).getAttribute('aria-expanded') === 'false' && stepPanel(depthCard, 1).hidden && stepPanel(depthCard, 2).hidden);
+      stepButton(depthCard, 1).click();
+      report('"Go deeper" reveals the next step without flipping the card', stepButton(depthCard, 1).getAttribute('aria-expanded') === 'true' && !stepPanel(depthCard, 1).hidden && stepPanel(depthCard, 2).hidden && !depthCard.classList.contains('flipped'));
+      stepButton(depthCard, 2).click();
+      report('"See it in practice" reveals the example step', stepButton(depthCard, 2).getAttribute('aria-expanded') === 'true' && !stepPanel(depthCard, 2).hidden && !!stepPanel(depthCard, 2).querySelector('.example'));
+      const extraLens = doc.querySelector('#lensChips button[aria-pressed="false"]');
+      extraLens.click();
+      const sameCard = () => gridCards().find(card => card.querySelector('.term').textContent === depthTerm);
+      report('depth level survives a lens change', stepButton(sameCard(), 2).getAttribute('aria-expanded') === 'true' && !stepPanel(sameCard(), 2).hidden);
+      [...doc.querySelectorAll('#lensChips button')].find(button => button.textContent === extraLens.textContent).click();
+      report('lens selection restored after depth check', doc.querySelectorAll('#lensChips button[aria-pressed="true"]').length === 1);
+      stepButton(sameCard(), 1).click();
+      report('collapsing "Go deeper" closes every later step', [...sameCard().querySelectorAll('.depth-panel')].every(panel => panel.hidden) && stepButton(sameCard(), 1).getAttribute('aria-expanded') === 'false');
+      stepButton(sameCard(), 1).click();
+      const subjectButton = label => [...doc.querySelectorAll('#subjectTabs button')].find(button => button.textContent.includes(label));
+      subjectButton('Philosophy').click();
+      report('at least three philosophy terms offer progressive depth', gridCards().filter(card => card.querySelector('.depth')).length >= 3);
+      subjectButton('Coding').click();
+      report('switching subject resets depth to the quick view', stepButton(sameCard(), 1).getAttribute('aria-expanded') === 'false');
+
       const search = doc.getElementById('search');
       search.value = 'container that holds a value';
       search.dispatchEvent(new win.Event('input', {bubbles: true}));

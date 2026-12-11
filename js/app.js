@@ -207,6 +207,7 @@ function renderSubjectTabs(){
     btn.onclick = () => {
       activeSubject = s.key;
       activeCat = 'all';
+      depthLevels.clear();
       searchTerm = '';
       searchInput.value = '';
       renderSubjectTabs();
@@ -320,6 +321,79 @@ function buildLensStackHTML(d){
   return html;
 }
 
+// ==================== PROGRESSIVE DEPTH ====================
+// A term can carry optional `depth: { deeper, practice }`. The explanation then
+// unfolds in four steps: 1) quick definition (card front), 2) the active lens
+// analogy (card back), 3) "Go deeper" (depth.deeper), 4) "See it in practice"
+// (the term's `ex` plus depth.practice). Terms without `depth` render exactly
+// as before. Glossary cards and the Study card share these functions.
+//
+// State rules: the depth level is remembered per term (0 = quick view,
+// 1 = deeper, 2 = practice). It survives lens changes, search and filter
+// re-renders, and moving between Glossary and Study. Switching subject resets
+// every term to the quick view. Nothing is persisted across page loads.
+const depthLevels = new Map();
+let depthUid = 0;
+
+// Escape first, then allow `inline code` spans; the markup is ours, not the data's.
+function formatDepthText(text){
+  return escHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function hasPracticeStep(d){
+  return Boolean(d.ex || (d.depth && d.depth.practice));
+}
+
+function buildDepthToggleHTML(step, label, panelId){
+  return `<button type="button" class="depth-toggle" data-depth-step="${step}" aria-expanded="false" aria-controls="${panelId}"><span>${label}</span><span class="depth-chevron" aria-hidden="true">▾</span></button>`;
+}
+
+function buildDepthHTML(d){
+  if (!d.depth || !d.depth.deeper) return '';
+  const id = `depth-${++depthUid}`;
+  const practice = hasPracticeStep(d) ? `
+        ${buildDepthToggleHTML(2, 'See it in practice', `${id}-practice`)}
+        <div class="depth-panel depth-practice" id="${id}-practice" hidden>
+          ${d.ex ? `<div class="example">${getEscapedField(d, 'ex')}</div>` : ''}
+          ${d.depth.practice ? `<p class="depth-text">${formatDepthText(d.depth.practice)}</p>` : ''}
+        </div>` : '';
+  return `
+    <div class="depth">
+      ${buildDepthToggleHTML(1, 'Go deeper', `${id}-deeper`)}
+      <div class="depth-panel" id="${id}-deeper" hidden>
+        <p class="depth-text">${formatDepthText(d.depth.deeper)}</p>${practice}
+      </div>
+    </div>`;
+}
+
+function applyDepthLevel(depthEl, level){
+  depthEl.querySelectorAll('.depth-toggle').forEach(btn => {
+    const open = level >= Number(btn.dataset.depthStep);
+    btn.setAttribute('aria-expanded', String(open));
+    // Hidden panels are removed from the accessibility tree, so screen readers
+    // never announce a step before the learner asks for it.
+    depthEl.querySelector(`#${btn.getAttribute('aria-controls')}`).hidden = !open;
+  });
+}
+
+// Wire the depth controls inside `container` (a grid card or the Study slot).
+function wireDepth(container, d){
+  const depthEl = container.querySelector('.depth');
+  if (!depthEl) return;
+  applyDepthLevel(depthEl, depthLevels.get(d.term) || 0);
+  depthEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.depth-toggle');
+    if (!btn) return;
+    e.stopPropagation();
+    const step = Number(btn.dataset.depthStep);
+    const current = depthLevels.get(d.term) || 0;
+    // Opening a step reveals it; closing a step also closes everything after it.
+    const next = current >= step ? step - 1 : step;
+    if (next) depthLevels.set(d.term, next); else depthLevels.delete(d.term);
+    applyDepthLevel(depthEl, next);
+  });
+}
+
 function renderGrid(){
   const filtered = getFiltered();
   countEl.textContent = `${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'} charted`;
@@ -347,6 +421,7 @@ function renderGrid(){
           <!-- Back content is lazily populated on first interaction to optimize initial render -->
         </div>
       </div>
+      ${buildDepthHTML(d)}
     `;
     const inner = card.querySelector('.card-inner');
     const starBtn = card.querySelector('.star-btn');
@@ -389,6 +464,7 @@ function renderGrid(){
     card.addEventListener('mouseenter', renderBackContent, { passive: true });
     card.addEventListener('focusin', renderBackContent, { passive: true });
     starBtn.onclick = (e) => { e.stopPropagation(); toggleStar(d.term); };
+    wireDepth(card, d);
     fragment.appendChild(card);
     copyBtn.onclick = (e) => {
       e.stopPropagation();
@@ -543,6 +619,9 @@ function renderStudyCard(){
   const exEl = document.getElementById('studyExample');
   exEl.style.display = 'none';
   document.getElementById('studyProgress').textContent = `${studyIndex + 1} / ${studyDeck.length}`;
+  const depthSlot = document.getElementById('studyDepth');
+  depthSlot.innerHTML = buildDepthHTML(d);
+  wireDepth(depthSlot, d);
 
   const existingStar = card.querySelector('.star-btn');
   if(existingStar) existingStar.remove();
