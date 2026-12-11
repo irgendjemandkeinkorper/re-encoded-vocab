@@ -150,6 +150,28 @@ The site supports the following lens keys from the `LENS_OPTIONS` array:
 
 *Note: If any optional lens is omitted from a term's `lenses` object, the UI will fall back to displaying the default Medical analogy (`analogy` property).*
 
+#### Optional progressive depth
+A term can add a `depth` object so learners can unfold the explanation in steps instead of reading one fixed block:
+
+1. **Quick definition**: `def` (card front)
+2. **Explain it through my lens**: the active lens analogy (card back)
+3. **Go deeper**: `depth.deeper`, the mechanism, a nuance, or a common misconception
+4. **See it in practice**: the term's `ex` (if any) plus `depth.practice`, a short walk-through of the example or a real-world scenario
+
+```js
+depth: {
+  deeper: "Catch only the errors you expect. A bare `except:` also swallows typos and genuine bugs...",
+  practice: "Dividing by zero raises `ZeroDivisionError`; the except branch catches that one error..." // optional
+}
+```
+
+- `deeper` is required for the depth controls to appear. `practice` is optional; the practice step shows if the term has `practice` text or an `ex`.
+- Text is plain and HTML-escaped. Wrap identifiers in backticks to render them as inline code.
+- Keep each field to 2–4 sentences, lens-neutral (the lenses already carry the analogies), and accurate enough to survive a subject-matter review.
+- Terms without `depth` render exactly as before: no empty controls.
+
+**State rules.** The depth level is remembered per term while the page is open. It survives lens changes, search and filter changes, and moving between the Glossary and Study views. Switching subject resets every term to the quick view, and nothing persists across reloads. The controls are standard disclosure buttons (`aria-expanded`, `aria-controls`), and collapsed steps use `hidden`, so assistive technology does not announce them early.
+
 ---
 
 ### Adding or Editing Code Lab Walkthroughs

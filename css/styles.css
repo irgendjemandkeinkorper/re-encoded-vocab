@@ -779,7 +779,8 @@
 
   .card {
     perspective: 1200px;
-    height: 240px;
+    /* The flip area has a fixed height; the optional depth panel below it grows the card. */
+    --card-face-height: 240px;
     cursor: pointer;
     position: relative;
     transition: transform var(--transition-normal);
@@ -791,7 +792,7 @@
 
   .card-inner {
     position: relative;
-    width: 100%; height: 100%;
+    width: 100%; height: var(--card-face-height);
     transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
     transform-style: preserve-3d;
   }
@@ -951,6 +952,73 @@
     overflow-x: auto;
   }
 
+
+  /* Progressive depth: "Go deeper" / "See it in practice" disclosures below a card */
+  .depth {
+    margin-top: 10px;
+    cursor: auto;
+  }
+  .depth-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--card-bg);
+    color: var(--subtle-text);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  }
+  .depth-toggle:hover {
+    border-color: var(--hover-border);
+    color: var(--hover-text);
+    transform: var(--hover-lift);
+  }
+  .depth-toggle:active { transform: var(--press-shift); }
+  .depth-toggle[aria-expanded="true"] {
+    border-color: var(--hover-border);
+    color: var(--ink);
+  }
+  .depth-chevron { transition: transform var(--transition-fast); }
+  .depth-toggle[aria-expanded="true"] .depth-chevron { transform: rotate(180deg); }
+  .depth-panel {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--line);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow-wrap: anywhere;
+  }
+  .depth-panel .depth-toggle { margin-top: 12px; }
+  .depth-panel.depth-practice {
+    background: var(--panel-bg);
+    border-left-color: var(--amber);
+    box-shadow: none;
+  }
+  .depth-practice .example { margin-top: 0; }
+  .depth-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--body-text);
+  }
+  .depth-practice .example + .depth-text { margin-top: 10px; }
+  .depth-text code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--example-bg);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
   .empty{
     max-width: 920px;
     margin: 40px auto;
@@ -971,9 +1039,9 @@
     gap: 22px;
   }
   .study-wrap.active{ display:flex; }
-  .study-card{
+  .card.study-card{
     width:100%;
-    height: 380px;
+    --card-face-height: 380px;
     position: relative;
   }
   .study-nav{
@@ -1000,6 +1068,7 @@
     /* Zeroing the motion tokens covers every control that uses them, including
        :not(.active) selectors that out-specify the per-class rules below. */
     :root { --hover-lift: none; --press-shift: none; }
+    .depth-chevron { transition: none; }
     .lens-chip:hover:not(.active) .dot { transform: none; }
     .card-inner { transition: none; }
     .card:hover { transform: none; }
@@ -1284,7 +1353,7 @@
     }
 
     .card {
-      height: 310px; /* added vertical room for larger text/scrolling blocks */
+      --card-face-height: 310px; /* added vertical room for larger text/scrolling blocks */
     }
 
     .face {
@@ -1323,8 +1392,8 @@
       gap: 16px;
     }
 
-    .study-card {
-      height: 380px;
+    .card.study-card {
+      --card-face-height: 380px;
     }
 
     #studyBack {
